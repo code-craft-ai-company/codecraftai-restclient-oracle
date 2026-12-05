@@ -25,9 +25,28 @@ __credits__ = []
 from typing import Any, Dict, Optional
 
 
+# OCI spells storage-unit words as upper-case acronyms on the wire
+# (``sizeInGBs``, ``vpusPerGB``, ``memoryInGBs``, ``dataStorageSizeInTBs``),
+# matching the ``attribute_map`` entries of Oracle's own SDK models.  A plain
+# title-casing of ``size_in_gbs`` gives ``sizeInGbs``, which OCI does not
+# recognise, so these words are rendered through this table.
+UNIT_WORDS = {
+    "gb": "GB",
+    "gbs": "GBs",
+    "mb": "MB",
+    "mbs": "MBs",
+    "tb": "TB",
+    "tbs": "TBs",
+}
+
+
 def to_camel(name: str) -> str:
     """
         Convert a snake_case field name to the camelCase the wire uses.
+
+        Storage-unit words (``gb``, ``gbs``, ``mb``, ``mbs``, ``tb``,
+        ``tbs``) are rendered as OCI spells them (``GB``, ``GBs``, ...), so
+        ``size_in_gbs`` becomes ``sizeInGBs``.
 
         :param name: The snake_case name.
 
@@ -38,7 +57,8 @@ def to_camel(name: str) -> str:
         rtnval = parts[0]
         return rtnval
 
-    rtnval = parts[0] + "".join(part.title() for part in parts[1:])
+    rtnval = parts[0] + "".join(
+        UNIT_WORDS.get(part.lower(), part.title()) for part in parts[1:])
     return rtnval
 
 

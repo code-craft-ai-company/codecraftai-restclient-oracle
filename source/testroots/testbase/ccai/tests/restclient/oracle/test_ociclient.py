@@ -316,6 +316,40 @@ def test_to_camel_leaves_single_words_alone():
     return
 
 
+def test_volume_size_fields_use_oci_wire_names():
+    # MYT-175: OCI spells storage units as acronyms (SDK attribute_map).
+    body = ocimodels.CreateVolumeDetails(compartment_id="c", size_in_gbs=100,
+                                         vpus_per_gb=10).to_body()
+    assert body == {"compartmentId": "c", "sizeInGBs": 100,
+                    "vpusPerGB": 10}, body
+    return
+
+
+def test_boot_volume_fields_use_oci_wire_names():
+    body = ocimodels.InstanceSourceViaImageDetails(
+        image_id="i", boot_volume_size_in_gbs=200,
+        boot_volume_vpus_per_gb=20).to_body()
+    assert body == {"imageId": "i", "bootVolumeSizeInGBs": 200,
+                    "bootVolumeVpusPerGB": 20}, body
+    return
+
+
+def test_shape_config_memory_uses_oci_wire_name():
+    # No named model exists for the shape config; any OciModel renders it.
+    body = ocimodels.OciModel(ocpus=2, memory_in_gbs=16,
+                              size_in_mbs=1024).to_body()
+    assert body == {"ocpus": 2, "memoryInGBs": 16, "sizeInMBs": 1024}, body
+    return
+
+
+def test_size_fields_read_back_from_oci_wire_names():
+    obj = OciObject({"sizeInGBs": 100, "vpusPerGB": 10})
+
+    assert obj.size_in_gbs == 100
+    assert obj.vpus_per_gb == 10
+    return
+
+
 def test_response_objects_read_snake_case():
     obj = OciObject({"displayName": "net-a", "lifecycleState": "AVAILABLE",
                      "id": "ocid1.vcn"})
